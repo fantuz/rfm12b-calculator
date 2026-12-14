@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6f0">
+<title>RFM12B Calculator · fantuz</title>
+<meta name="description" content="Tune an RFM12B frequency and digital bit rate, inspect three 16-bit commands and save the results. Local calculations for 433, 868 and 915 MHz modules.">
+<style>
+:root{--paper:#f7f6f0;--ink:#1c201d;--muted:#565c56;--line:#cecec4;--orange:#d34214;--pine:#104839;--lime:#ccf570;--soft:#e4efdf;--mono:Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.45 'Helvetica Neue',Arial,sans-serif}
+header,main,footer{width:min(91%,1190px);margin:auto}
+header,footer,.row,.brand,.actions,.caption,.chipset,.legend,.lower,.wordHead,.pair,.checks,.stepper,button,.scaleText{display:flex;align-items:center}
+header,footer,.row,.wordHead,.scaleText{justify-content:space-between}
+header{height:76px;border-bottom:1px solid var(--ink);font-size:15px;font-weight:bold;letter-spacing:-.4px}
+.brand{gap:12px}.brand b{font-size:25px;letter-spacing:-1.5px}.brand span{font-weight:400;color:var(--muted)}
+a{color:inherit;text-decoration:none}a:hover,.notes a{text-decoration:underline;text-underline-offset:3px}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select,summary,input[type=range],input[type=checkbox]{cursor:pointer}
+button{border:1px solid var(--line);background:transparent;justify-content:center;gap:7px;font-size:14px;font-weight:600;border-radius:7px;min-height:38px;padding:7px 12px}
+button:hover:not(:disabled),select:hover,input:hover{border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #326adc;outline-offset:3px}
+button svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1{font-size:clamp(43px,5.9vw,78px);line-height:1.02;letter-spacing:-.065em;font-weight:600;margin-left:-.035em}
+h1 span{color:var(--orange)}
+.hero{display:grid;grid-template-columns:1fr 28%;align-items:center;gap:12px;padding:19px 0 24px}
+.hero p{margin-top:15px;font-size:clamp(16px,1.5vw,19px);letter-spacing:-.35px;color:var(--muted);max-width:57ch}
+.hero svg{width:100%;max-height:168px;display:block}
+h2{font-size:24px;letter-spacing:-1px;line-height:1.2}
+h3{font-size:17px;letter-spacing:-.4px}
+.workspace{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;align-items:start}
+.panel{border-radius:15px;overflow:hidden}
+.setup{background:#fffefa;border:1px solid var(--line);padding:clamp(17px,2.1vw,28px)}
+.row{gap:12px}
+.reset{min-height:32px;font-size:13px;border:none;color:var(--muted);padding:3px 0 3px 7px}
+.reset:hover{color:var(--orange)}
+.band{display:flex;padding:4px;margin:18px 0;gap:4px;background:#eeeee6;border-radius:10px}
+.band button{flex:1;white-space:nowrap;border-color:transparent}
+.band button[aria-pressed=true]{color:white;background:var(--pine);box-shadow:0 1px 2px #0002}
+.pair{align-items:flex-start;gap:12px}
+.pair>label{flex:1;min-width:0}.pair>label:first-child{flex:1.15}
+.field{display:block;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:6px}
+input[type=number],select{border:1px solid #bfc5bb;background:#fffefa;height:44px;border-radius:7px;width:100%;padding:0 12px;font:600 17px var(--mono);font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:#bd2b14;background:#fff1ec}
+.stepper button{font:21px/1 var(--mono);padding:0 10px;height:44px;border-radius:7px 0 0 7px;background:#f4f5ef}
+.stepper button:last-child{border-radius:0 7px 7px 0}
+.stepper input{border-radius:0;text-align:center;appearance:textfield;padding:0 3px;border-left-width:0;border-right-width:0}
+.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.dial{background:var(--pine);color:#f3fae8;border-radius:10px;margin-top:15px;padding:15px 18px 13px;font:13px var(--mono);font-variant-numeric:tabular-nums}
+.caption{justify-content:space-between;gap:3px 10px;flex-wrap:wrap;margin-bottom:7px}
+.eyebrow,.display .field{font:600 11px var(--mono);letter-spacing:.075em;text-transform:uppercase}
+.caption .eyebrow{color:#b1d4c8}
+#tuned{font-size:clamp(24px,3.5vw,37px);line-height:1.2;letter-spacing:-.055em;font-weight:500}
+#tuned small{font-size:15px;letter-spacing:0}
+#offset{font-size:13px;color:var(--lime)}
+.dial input{appearance:none;-webkit-appearance:none;margin:10px 0 6px;display:block;height:32px;width:100%;border:0;background:repeating-linear-gradient(90deg,#8db9a3 0 1px,transparent 1px 10%) center bottom/100% 23px no-repeat,repeating-linear-gradient(90deg,#659785 0 1px,transparent 1px 1%) center bottom/100% 10px no-repeat;border-bottom:1px solid #9cc4b5}
+.dial input:hover{border-color:#fff}
+.dial input:focus-visible{outline-color:var(--lime)}
+.dial input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:var(--lime);height:34px;width:12px;border-radius:2px;clip-path:polygon(0 0,100% 0,100% 30%,65% 40%,65% 100%,35% 100%,35% 40%,0 30%)}
+.dial input::-moz-range-thumb{background:var(--lime);height:32px;width:7px;border:0;border-radius:2px}
+.scaleText{color:#c6dddd;font-size:11px}
+.rate{margin-top:17px}.rate output{display:block;font:600 17px/44px var(--mono);white-space:nowrap}
+.rate .pair>div{flex:1}
+.chipset{margin-top:10px;gap:5px;flex-wrap:wrap}
+.chipset button{font:12px var(--mono);flex:1;min-height:31px;padding:5px 7px;border-radius:5px}
+.chipset button[aria-pressed=true]{background:var(--soft);border-color:#91b5a8;color:var(--pine);font-weight:bold}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.hint.warn{color:#9a4904}
+.error{color:#a32815;font-size:14px;margin:10px 0 0}
+details summary{font-weight:600;letter-spacing:-.35px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}summary::after{content:'+';font:22px/1 var(--mono)}details[open] summary::after{content:'−'}
+.advanced{margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.advanced summary{font-size:15px}
+.checks{gap:12px 20px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.checks label{display:flex;align-items:center;gap:6px}
+.checks input{accent-color:var(--pine);width:17px;height:17px;margin:0}
+.checks select{width:auto;font-size:14px;height:36px;padding:0 6px}
+.display{background:#1a2522;color:#fafbf5;padding:clamp(18px,2.2vw,29px);font-variant-numeric:tabular-nums}
+.legend{gap:16px;font-size:13px;color:#cfdbd4;flex-wrap:wrap;margin:14px 0 20px}
+.legend span::before{display:inline-block;content:'';width:9px;height:9px;margin-right:7px;border-radius:2px;background:#85988e}
+.legend span:last-child::before{background:var(--lime)}
+.word{border-top:1px solid #43524c;padding:16px 0 17px}
+.wordHead{gap:8px;flex-wrap:wrap}
+.wordHead output{color:var(--lime);font:600 23px/1.15 var(--mono);letter-spacing:-.02em;user-select:all}
+.bits{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 8px}
+.nibble{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.bits b{text-align:center;background:#323f39;color:#becbc4;border-radius:4px;font:500 15px/32px var(--mono)}
+.bits .field0{background:#314936;color:#c7e6c3}
+.bits .field1{color:#1c3013;background:var(--lime);font-weight:700}
+.bits .op1{color:#17231d;background:#afc0b7}
+.word p{font:13px/1.45 var(--mono);color:#b5c5be;min-height:19px}
+.display .eyebrow{color:#becec6}
+.actions{gap:9px;margin-top:4px}
+.actions button{min-height:44px;border-color:#73867c;flex:1}
+.actions button:first-child{color:#1c271b;background:var(--lime);border-color:var(--lime)}
+.actions button:hover:not(:disabled){border-color:white;box-shadow:0 0 0 1px white}
+#result{font-size:13px;color:#bdc9c4;margin-top:12px;min-height:19px}
+#result.fail{color:#ffc7ad}
+#manual{display:block;user-select:all;margin-top:10px;color:var(--lime);font:14px var(--mono)}
+.lower{align-items:flex-start;gap:28px;margin:28px 0 36px}
+.lower>div{flex:1;min-width:0}.lower>details{flex:1.04;min-width:0}
+.lower h3,.lower summary{font-size:17px}
+.lower p{font-size:14px;color:var(--muted);margin-top:6px}
+.lower code{color:var(--pine);font-size:13px;overflow-wrap:anywhere}
+.notes a{font-weight:600;color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:19px 0 30px;gap:10px;font-size:14px;font-weight:600}
+@media(max-width:950px){
+.workspace{gap:14px;grid-template-columns:1fr 1fr}
+.display,.setup{padding:18px}.bits{gap:5px}.nibble{gap:2px}
+.chipset button{min-width:27%}
+.hero{grid-template-columns:1fr 26%}
+}
+@media(max-width:790px){
+header,main,footer{width:min(92%,600px)}header{height:64px}
+.workspace,.lower{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.hero{grid-template-columns:minmax(0,1fr) 33%;padding:26px 0 22px}
+.hero p{font-size:15px;margin-top:10px;grid-column:1/-1}
+.hero h1 span{display:block}.hero div{display:contents}.hero h1{grid-row:1}
+.hero svg{align-self:center;grid-column:2;grid-row:1}.lower{margin-top:21px}
+.chipset button{min-width:0}
+}
+@media(max-width:520px){
+h1{font-size:clamp(36px,10vw,50px)}
+.hero{gap:3px 6px}.brand span{font-size:13px}.brand{gap:6px}.brand b{font-size:21px}
+.hero p{font-size:15px}
+header{height:60px;font-size:14px}
+.setup,.display{padding:15px}
+.band button{font-size:13px;padding:6px 2px}
+.pair{gap:8px}.stepper button{padding:0 8px}
+.chipset button{min-width:27%;font-size:13px;min-height:35px}
+.bits b{line-height:29px;font-size:13px}.wordHead output{font-size:21px}
+.actions button{padding:6px;font-size:13px}
+.dial{padding:13px}.scaleText{font-size:10px}
+.rate output,input[type=number]{font-size:16px}
+h2{font-size:22px}
+footer{flex-wrap:wrap}
+}
+@media(max-width:380px){
+.setup,.display{padding:13px}
+.hero{grid-template-columns:minmax(0,1fr) 31%}
+input[type=number]{padding:0 6px}.stepper button{padding:0 6px}
+.bits{gap:4px}.actions{gap:6px}.actions svg{display:none}
+.display .eyebrow{font-size:10px}.rate output{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://fantuz.github.io/"><b>← fantuz</b><span>/ &nbsp; Browser Studio</span></a><a href="https://github.com/fantuz/rfm12b-calculator">GitHub ↗</a></header>
+<main>
+<div class="hero">
+<div><h1>RFM12B <span>Calculator</span></h1>
+<p>Choose a radio frequency and bit rate. See the nearest hardware settings and inspect the 16-bit commands.</p></div>
+<svg viewBox="0 0 338 172" aria-hidden="true">
+  <defs>
+    <pattern id="dot" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#d4d6cb"/></pattern>
+    <g id="pads" fill="#ebcb75" stroke="#634f32" stroke-width=".7">
+      <rect width="12" height="15" rx="2"/><rect x="21" width="12" height="15" rx="2"/><rect x="42" width="12" height="15" rx="2"/><rect x="63" width="12" height="15" rx="2"/><rect x="84" width="12" height="15" rx="2"/><rect x="105" width="12" height="15" rx="2"/><rect x="126" width="12" height="15" rx="2"/>
+    </g>
+    <path id="pins" d="M-4 6h8m-8 7h8m-8 7h8m-8 7h8m-8 7h8" stroke="#dde2ce" stroke-width="3"/>
+  </defs>
+  <rect x="1" y="2" width="305" height="168" fill="url(#dot)"/>
+  <g fill="none" stroke="#db4c1b" stroke-width="4" stroke-linecap="round">
+    <path d="M244 57Q258 68 249 84"/><path d="M255 43Q281 65 265 92"/><path d="M268 29Q306 61 282 102"/><path d="M281 15Q330 57 301 111"/>
+  </g>
+  <g transform="translate(32 45) rotate(-12) skewX(10)">
+    <rect y="11" x="2" width="184" height="113" rx="6" fill="#14231d"/>
+    <rect y="7" width="185" height="111" rx="5" fill="#28735d" stroke="#162c23" stroke-width="2"/>
+    <rect width="184" height="111" rx="5" fill="#17624e" stroke="#14231d" stroke-width="2"/>
+    <use href="#pads" x="22" y="-1"/><use href="#pads" x="22" y="97"/>
+    <g fill="none" stroke="#6ea98b" stroke-width="1.8">
+      <path d="M28 14v6l-15 14v30l14 14v20m22-84v20l6 6m15-26v9l20 20h19m-54 24L48 74v23m18-34v26l4 9m21-84v10l14 14h28V14m-21 0v10l4 5h36v-15"/>
+      <path d="M112 97V82l-17-17H60m30 32V84l-8-9V52h24m24 45V83l-14-15V46m38 52V85l8-9V55h12"/>
+    </g>
+    <g transform="translate(37 32)">
+      <use href="#pins"/><use href="#pins" x="41"/><use href="#pins" transform="rotate(90 20 20)"/><use href="#pins" transform="translate(0 41) rotate(90 20 20)"/>
+      <rect width="41" height="41" rx="4" fill="#16241e" stroke="#0d1713" stroke-width="2"/>
+      <path d="M6 4h30M4 6v29" stroke="#51665a"/>
+      <circle cx="9" cy="9" r="2" fill="#c9cfc3"/>
+      <text x="20" y="25" fill="#d4d5c6" text-anchor="middle" font-family="monospace" font-size="10">12B</text>
+    </g>
+    <g stroke="#253128" stroke-width="1.7">
+      <rect x="105" y="40" width="49" height="23" rx="10" fill="#7f887f"/>
+      <rect x="105" y="37" width="49" height="22" rx="10" fill="#e5e5d6"/>
+      <path d="M114 40h29" stroke="white"/>
+      <circle cx="174" cy="55" r="5" fill="#efca6e"/>
+    </g>
+    <text x="129" y="51" fill="#445346" text-anchor="middle" font-family="monospace" font-size="9">10 MHz</text>
+    <g fill="#efd88e" stroke="#15271f">
+      <rect x="21" y="43" width="8" height="12"/><rect x="21" y="59" width="8" height="12"/>
+      <rect x="137" y="68" width="12" height="7"/><rect x="137" y="79" width="12" height="7"/>
+    </g>
+    <text x="105" y="92" fill="#eff3d2" font-family="monospace" text-anchor="middle" font-size="11" font-weight="bold">RFM12B</text>
+  </g>
+</svg>
+</div>
+<noscript>This calculator needs JavaScript. All calculations run locally.</noscript>
+<div class="workspace">
+<section class="panel setup" aria-labelledby="tuning">
+  <div class="row"><h2 id="tuning">Tuning</h2>
+    <button type="button" id="reset" class="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Reset</button>
+  </div>
+  <div class="band" role="group" aria-label="Module band">
+    <button type="button" data-band="433" aria-pressed="true">433 MHz</button>
+    <button type="button" data-band="868" aria-pressed="false">868 MHz</button>
+    <button type="button" data-band="915" aria-pressed="false">915 MHz</button>
+  </div>
+  <div class="pair">
+    <label><span class="field">Target MHz</span><input type="number" id="target" inputmode="decimal" step="any" value="433.9200" aria-describedby="freqError"></label>
+    <div style="flex:1"><label class="field" for="channel">Channel F</label>
+      <div class="stepper"><button type="button" id="minus" aria-label="Previous channel">−</button>
+        <input type="number" id="channel" inputmode="numeric" min="96" max="3903" step="1" aria-describedby="freqError" value="1568">
+        <button type="button" id="plus" aria-label="Next channel">+</button></div>
+    </div>
+  </div>
+  <p id="freqError" role="alert" class="error" hidden></p>
+  <div class="dial">
+    <div class="caption"><span class="eyebrow">Synthesizer frequency</span><span id="step"></span></div>
+    <div class="caption"><output id="tuned" for="target channel"></output><span id="offset"></span></div>
+    <input type="range" id="tune" aria-label="Tune channel F" min="96" max="3903" step="1" value="1568">
+    <div class="scaleText"><span id="low"></span><span>MHz</span><span id="high"></span></div>
+  </div>
+  <div class="rate">
+    <div class="pair">
+      <label><span class="field">Target bit/s</span><input type="number" id="rate" inputmode="decimal" min="600" max="115200" step="any" value="9600" aria-describedby="rateError"></label>
+      <div><span class="field" id="nearest">Nearest bit/s</span><output id="actual" for="rate" aria-labelledby="nearest"></output></div>
+    </div>
+    <div class="chipset" role="group" aria-label="Rate presets in bit/s">
+      <button data-rate="600">600</button><button data-rate="1200">1,200</button><button data-rate="4800">4,800</button><button data-rate="9600">9,600</button><button data-rate="38400">38,400</button><button data-rate="115200">115,200</button>
+    </div>
+    <p id="rateError" role="alert" class="error" hidden></p>
+    <p class="hint" id="delta"></p>
+  </div>
+  <details class="advanced">
+    <summary>Crystal load and buffers</summary>
+    <div class="checks">
+      <label>Load <select id="load"></select></label>
+      <label><input type="checkbox" id="el" checked>TX register</label>
+      <label><input type="checkbox" id="ef" checked>RX FIFO</label>
+    </div>
+    <p class="hint">These flags select the internal data buffers. Changing them here only updates the configuration word.</p>
+  </details>
+</section>
+<section class="panel display" aria-labelledby="commands">
+  <div class="row"><h2 id="commands">Command words</h2><span class="eyebrow">MSB first</span></div>
+  <div class="legend"><span>Fixed bits</span><span>Setting bits</span></div>
+  <div class="word">
+    <div class="wordHead"><h3>Configuration</h3><output id="configWord" aria-label="Configuration command"></output></div>
+    <div class="bits" id="configBits" role="img"></div><p id="configNote"></p>
+  </div>
+  <div class="word">
+    <div class="wordHead"><h3>Frequency</h3><output id="frequencyWord" aria-label="Frequency command"></output></div>
+    <div class="bits" id="frequencyBits" role="img"></div><p id="frequencyNote"></p>
+  </div>
+  <div class="word">
+    <div class="wordHead"><h3>Data rate</h3><output id="dataWord" aria-label="Data rate command"></output></div>
+    <div class="bits" id="dataBits" role="img"></div><p id="dataNote"></p>
+  </div>
+  <div class="actions">
+    <button type="button" id="copy" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H3V3h12v2"/></svg>Copy hex</button>
+    <button type="button" id="save" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Save JSON</button>
+  </div>
+  <p id="result" role="status"></p><code id="manual" hidden></code>
+</section>
+</div>
+<div class="lower notes">
+  <div>
+    <h3>Before using hardware</h3>
+    <p>These three words cover part of the setup. The calculator never connects to a radio or transmits. Use the band printed on your module. Check local frequency, power and duty-cycle rules before operating a transmitter.</p>
+    <p>The tuning limits describe the synthesizer. Local permissions may cover only part of that range. Actual frequency depends on the crystal.</p>
+  </div>
+  <details>
+    <summary>How the numbers work</summary>
+    <p>With a nominal 10 MHz crystal, channel F is the 12-bit tuning value from 96 to 3903. The calculator chooses the nearest step, rounding a tie upward.</p>
+    <p><code>MHz = base + F × step / 1000</code></p>
+    <p>The 433, 868 and 915 MHz bands start from calculation bases of 430, 860 and 900 MHz. Their respective steps are 2.5, 5 and 7.5 kHz.</p>
+    <p><code>bit/s = 10,000,000 / (29 × (R + 1) × (1 + 7 × cs))</code></p>
+    <p>Every combination of R (0–127) and cs (0 or 1) is compared with the target. Equal errors favor cs = 0. For two digital radios, match the actual divisor at both ends. The displayed error measures the difference from your target.</p>
+    <p>Configuration bits 7 and 6 select TX register and RX FIFO. Bits 5–4 select the band. Bits 3–0 set the crystal load in 0.5 pF steps from 8.5 pF. The rate command uses bit 7 for cs and bits 6–0 for R.</p>
+    <p>See the <a href="https://www.hoperf.com/uploads/RFM12BDatasheet_1695367948.pdf#page=15">HopeRF RFM12B datasheet ↗</a>, pages 10, 15 and 17.</p>
+  </details>
+</div>
+<div class="notes"><p class="hint">Built for Browser Studio from the <a href="https://www.hoperf.com/uploads/RFM12BDatasheet_1695367948.pdf#page=17">HopeRF specification</a>. Earlier tools include Miron Iancu’s <a href="https://github.com/fantuz/rfm12b-calculator">Google Code archive</a> and the <a href="https://github.com/fantuz/rfm12b-calculator/blob/master/RFM12B%20Command%20Calculator%20-%20JeeLabs.html">JeeLabs calculator</a>.</p></div>
+</main>
+<footer><a href="https://fantuz.github.io/">← Browser Studio</a><a href="https://github.com/fantuz/rfm12b-calculator">fantuz / rfm12b-calculator ↗</a></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const bands = {
+  433: {code:1, base:430000000, step:2500, start:1568},
+  868: {code:2, base:860000000, step:5000, start:1660},
+  915: {code:3, base:900000000, step:7500, start:2000}
+};
+const minF=96, maxF=3903;
+const hex = n => '0x'+n.toString(16).toUpperCase().padStart(4,'0');
+const bin = (word,width=16) => word.toString(2).padStart(width,'0');
+const mhz = hz => (hz/1e6).toFixed(4);
+const signed = (v,n) => (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(n);
+const formatted = n => n.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2});
+let band=433, source='target', plan=null;
+const current = () => bands[band];
+const carrier = f => current().base + f*current().step;
+
+// Use integer Hz for all synthesizer steps. The UI allows up to six decimal
+// places in MHz so that a value on a half-step boundary rounds consistently.
+function frequency(){
+  const ch=$('channel'), target=$('target');
+  if(source==='target'){
+    const value=target.valueAsNumber;
+    if(!Number.isFinite(value)||value<carrier(minF)/1e6||value>carrier(maxF)/1e6){
+      ch.value='';
+      return {error:'Enter '+mhz(carrier(minF))+' to '+mhz(carrier(maxF))+' MHz for this band.'};
+    }
+    if(Math.abs(value*1e6-Math.round(value*1e6))>0.00001){
+      ch.value='';
+      return {error:'Use at most six decimal places in MHz (1 Hz).'};
+    }
+    ch.value=Math.round((Math.round(value*1e6)-current().base)/current().step);
+  }
+  const f=ch.valueAsNumber;
+  if(!Number.isInteger(f)||f<minF||f>maxF){
+    target.value='';
+    return {error:'Channel F must be a whole number from 96 to 3903.'};
+  }
+  const actualHz=carrier(f);
+  if(source==='channel')target.value=mhz(actualHz);
+  const requestedHz=Math.round(target.valueAsNumber*1e6);
+  return {f,requestedHz,actualHz,errorHz:actualHz-requestedHz,stepHz:current().step};
+}
+
+// Search both prescalers rather than rounding a theoretical divider. Bit rate
+// is reciprocal in the divider, so the closest rate need not come from rounding.
+function nearestRate(target){
+  if(!Number.isFinite(target)||target<600||target>115200)return null;
+  let best=null;
+  for(let cs=0;cs<=1;cs++){
+    for(let r=0;r<=127;r++){
+      const divisor=29*(r+1)*(1+7*cs);
+      const actual=10000000/divisor;
+      if(best===null||Math.abs(actual-target)<Math.abs(best.actual-target)){
+        best={target,actual,divisor,cs,r,errorPercent:(actual-target)/target*100};
+      }
+    }
+  }
+  return best;
+}
+
+function word(name,value,fixed,note){
+  const bits=$(name+'Bits'), valid=value!==null;
+  const digits=valid?bin(value):'—'.repeat(16);
+  $(name+'Word').textContent=valid?hex(value):'—';
+  bits.replaceChildren();
+  bits.setAttribute('aria-label',valid?'Binary '+digits.split('').join(' '):'No valid command');
+  for(let i=0;i<16;i++){
+    if(i%4===0){
+      const group=document.createElement('div');
+      group.className='nibble';bits.append(group);
+    }
+    const b=document.createElement('b');
+    b.className=valid?(i<fixed?'op':'field')+digits[i]:'';
+    b.textContent=digits[i];
+    b.title='Bit '+(15-i)+' · '+(i<fixed?'fixed':'setting');
+    bits.lastChild.append(b);
+  }
+  $(name+'Note').textContent=note;
+}
+function message(id,text){
+  $(id).hidden=!text;
+  $(id).textContent=text||'';
+}
+function render(){
+  const freq=frequency(),rate=nearestRate($('rate').valueAsNumber);
+  const load=Number($('load').value),el=Number($('el').checked),ef=Number($('ef').checked);
+  const code=current().code, pf=8.5+load/2;
+  const cfg=0x8000|(el<<7)|(ef<<6)|(code<<4)|load;
+  const fc=freq.error?null:0xA000|freq.f;
+  const dc=rate?0xC600|(rate.cs<<7)|rate.r:null;
+  message('freqError',freq.error);
+  for(const id of ['target','channel'])$(id).setAttribute('aria-invalid',String(id===source&&!!freq.error));
+  $('minus').disabled=!!freq.error||freq.f<=minF;
+  $('plus').disabled=!!freq.error||freq.f>=maxF;
+  $('tuned').textContent=freq.error?'—':mhz(freq.actualHz)+' ';
+  if(!freq.error){
+    const small=document.createElement('small');
+    small.textContent='MHz';$('tuned').append(small);
+    $('tune').value=freq.f;
+  }
+  $('tune').setAttribute('aria-valuetext','F '+$('tune').value+', '+mhz(carrier(Number($('tune').value)))+' MHz');
+  $('offset').textContent=freq.error?'Adjust below':freq.errorHz?signed(freq.errorHz,0)+' Hz':'Exact match';
+  message('rateError',rate?'':'Enter a digital rate from 600 to 115,200 bit/s.');
+  $('rate').setAttribute('aria-invalid',String(!rate));
+  $('actual').textContent=rate?formatted(rate.actual):'—';
+  const large=rate&&Math.abs(rate.errorPercent)>1;
+  $('delta').classList.toggle('warn',!!large);
+  message('delta',rate?signed(rate.errorPercent,3)+'% from target'+(large?'. Try a closer preset or check the rate at both ends.':' · '+(1000000/rate.actual).toFixed(2)+' µs per bit'):'');
+  for(const btn of document.querySelectorAll('[data-rate]')){
+    btn.setAttribute('aria-pressed',String(Number(btn.dataset.rate)===rate?.target));
+  }
+  word('config',cfg,8,'el '+el+' · ef '+ef+' · band '+bin(code,2)+' · '+pf.toFixed(1)+' pF');
+  word('frequency',fc,4,freq.error?'Check the tuning values.':'F '+freq.f+' · '+band+' MHz band');
+  word('data',dc,8,rate?'cs '+rate.cs+' · R '+rate.r+' · divide by '+rate.divisor:'Check the target rate.');
+  plan=rate&&!freq.error?{
+    module:'RFM12B',bandMHz:band,referenceHz:10000000,
+    configuration:{txRegister:!!el,rxFifo:!!ef,bandBits:bin(code,2),crystalLoadPf:pf},
+    frequency:freq,rateBps:rate,
+    commands:{configuration:hex(cfg),frequency:hex(fc),dataRate:hex(dc)}
+  }:null;
+  $('copy').disabled=$('save').disabled=!plan;
+  $('result').classList.toggle('fail',!plan);
+  $('result').textContent=plan?'Three words · Partial configuration only':'Correct the highlighted input to export.';
+  message('manual','');
+}
+
+function setChannel(f){
+  source='channel';
+  $('channel').value=f;
+  render();
+}
+function setBand(next){
+  band=next;
+  for(const btn of document.querySelectorAll('[data-band]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.band)===next));
+  $('target').min=$('low').textContent=mhz(carrier(minF));
+  $('target').max=$('high').textContent=mhz(carrier(maxF));
+  $('step').textContent=current().step/1000+' kHz step';
+  setChannel(current().start);
+}
+for(let i=0;i<16;i++)$('load').add(new Option((8.5+i/2).toFixed(1)+' pF',i));
+function reset(){
+  $('load').value='8';
+  $('el').checked=$('ef').checked=true;
+  $('rate').value='9600';
+  setBand(433);
+}
+$('reset').onclick=reset;
+for(const btn of document.querySelectorAll('[data-band]'))btn.onclick=()=>{
+  if(band!==Number(btn.dataset.band))setBand(Number(btn.dataset.band));
+};
+for(const btn of document.querySelectorAll('[data-rate]'))btn.onclick=()=>{
+  $('rate').value=btn.dataset.rate;
+  render();
+};
+for(const id of ['target','channel'])$(id).oninput=()=>{source=id;render()};
+$('tune').oninput=()=>setChannel(Number($('tune').value));
+$('minus').onclick=()=>setChannel(Number($('channel').value)-1);
+$('plus').onclick=()=>setChannel(Number($('channel').value)+1);
+for(const id of ['rate','el','ef','load'])$(id).oninput=render;
+$('copy').onclick=async()=>{
+  if(!plan)return;
+  const selected=plan, words=Object.values(plan.commands).join(', ');
+  try{
+    await navigator.clipboard.writeText(words);
+    if(plan===selected)$('result').textContent='Copied '+words;
+  }catch{
+    if(plan!==selected)return;
+    $('result').textContent='Select and copy these words manually.';
+    message('manual',words);
+  }
+};
+$('save').onclick=()=>{
+  if(!plan)return;
+  const link=document.createElement('a');
+  const file=new Blob([JSON.stringify(plan,null,2)+'\n'],{type:'application/json'});
+  link.href=URL.createObjectURL(file);
+  link.download='rfm12b-'+band+'-f'+plan.frequency.f+'.json';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+  $('result').textContent='Prepared '+link.download;
+};
+reset();
+</script>
+</body>
+</html>
