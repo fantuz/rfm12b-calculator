@@ -152,6 +152,21 @@ input[type=number]{padding:0 6px}.stepper button{padding:0 6px}
 .project-links .star:hover svg,.project-links .star:focus-visible svg{fill:#ffc544;stroke:#513900}
 @media(max-width:740px){.project-links .star span span{display:none}}
 @media(max-width:490px){header .brand span{display:none}.project-links{gap:14px;font-size:14px}}
+
+.project-highlights{container-type:inline-size;display:block;margin:28px 0 0;padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:inherit}
+.project-highlights h2{display:flex;align-items:center;gap:11px;margin:0 0 21px;font-size:24px;font-weight:650;line-height:1.12;letter-spacing:-.045em}
+.project-highlights h2::before{content:"";width:23px;height:6px;background:var(--pine);flex:none}
+.project-highlights ul{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:0;padding:0}
+.project-highlights li{display:block;margin:0;padding:0;min-width:0}
+.project-highlights h3{margin:0 0 6px;font-size:17px;font-weight:650;line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+.project-highlights p{margin:0;max-width:65ch;font-size:15px;line-height:1.45;letter-spacing:-.01em;color:var(--muted);text-wrap:pretty}
+@container (max-width:850px){
+  .project-highlights ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:600px){
+  .project-highlights ul{grid-template-columns:1fr;gap:17px}
+  .project-highlights h3{margin-bottom:3px}
+}
 </style>
 </head>
 <body>
@@ -272,6 +287,15 @@ input[type=number]{padding:0 6px}.stepper button{padding:0 6px}
   <p id="result" role="status"></p><code id="manual" hidden></code>
 </section>
 </div>
+<section class="project-highlights" aria-labelledby="highlights-title">
+  <h2 id="highlights-title">Calculator highlights</h2>
+  <ul>
+    <li><h3>See the nearest channel</h3><p>Choose the 433, 868 or 915 MHz band. Enter a target frequency and see the nearest channel, the calculated frequency and the difference in hertz.</p></li>
+    <li><h3>Compare all 256 rate settings</h3><p>Enter a target from 600 to 115,200 bit/s. The calculator compares all divider settings and shows the closest bit rate and percentage error.</p></li>
+    <li><h3>See which bits change</h3><p>Change the crystal load or toggle the buffer settings. The 16-bit command display shows which bits stay fixed and which ones you control.</p></li>
+    <li><h3>Copy hex or save JSON</h3><p>Copy the three command words together, or save a JSON file with the requested values, calculated settings and commands for later comparison.</p></li>
+  </ul>
+</section>
 <div class="lower notes">
   <div>
     <h3>Before using hardware</h3>
