@@ -146,10 +146,13 @@ input[type=number]{padding:0 6px}.stepper button{padding:0 6px}
 .bits{gap:4px}.actions{gap:6px}.actions svg{display:none}
 .display .eyebrow{font-size:10px}.rate output{font-size:14px}
 }
+.project-links{display:flex;align-items:center;gap:20px;white-space:nowrap}
+.project-links a{display:inline-flex;align-items:center;min-height:40px}
+@media(max-width:490px){header .brand span{display:none}.project-links{gap:14px;font-size:14px}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="https://fantuz.github.io/"><b>← fantuz</b><span>/ &nbsp; Browser Studio</span></a><a href="https://github.com/fantuz/rfm12b-calculator">GitHub ↗</a></header>
+<header><a class="brand" href="https://fantuz.github.io/"><b>← fantuz</b><span>/ &nbsp; Browser Studio</span></a><nav class="project-links" aria-label="Project links"><a href="https://github.com/fantuz/rfm12b-calculator">GitHub ↗</a><a href="https://github.com/fantuz" rel="me" aria-label="Follow me on GitHub">Follow me ↗</a></nav></header>
 <main>
 <div class="hero">
 <div><h1>RFM12B <span>Calculator</span></h1>
